@@ -1,0 +1,382 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap');
+
+@layer base {
+  :root {
+    --brand:        #1e3a5f;
+    --brand-600:    #1e3a8a;
+    --accent:       #f59e0b;
+    --accent-600:   #d97706;
+    --brand-glow:   #1e3a5f55;
+    --accent-glow:  #f59e0b40;
+    --grain-opacity: 0.025;
+  }
+  html { scroll-behavior: smooth; }
+  ::selection { background-color: #1e3a5f40; color: inherit; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer utilities {
+  .perspective-card { perspective: 1200px; transform-style: preserve-3d; }
+  .tilt-on-hover { transition: transform 0.4s cubic-bezier(0.21, 1.02, 0.73, 0.99); transform-style: preserve-3d; }
+  .tilt-on-hover:hover { transform: rotateX(4deg) rotateY(-6deg) translateZ(8px); }
+
+  /* Cursor-aware soft brand-glow that follows the pointer.
+     Set --mx and --my (in px) on document.documentElement via a mousemove handler:
+       window.addEventListener("pointermove", e => {
+         document.documentElement.style.setProperty("--mx", e.clientX + "px");
+         document.documentElement.style.setProperty("--my", e.clientY + "px");
+       });
+  */
+  .cursor-glow { position: relative; overflow: hidden; }
+  .cursor-glow::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+    background: radial-gradient(circle 320px at var(--mx, 50%) var(--my, 50%), var(--brand-glow), transparent 70%);
+    transition: background 0.18s ease;
+  }
+  .cursor-glow > * { position: relative; z-index: 1; }
+
+  /* Magnetic button — JS adds inline transform on pointermove within bounds, removes on leave.
+     The transform is applied directly via style.transform — no CSS needed beyond the smooth transition.
+     Pattern:
+       el.addEventListener("pointermove", e => {
+         const r = el.getBoundingClientRect();
+         const x = (e.clientX - r.left - r.width/2) * 0.25;
+         const y = (e.clientY - r.top - r.height/2) * 0.35;
+         el.style.transform = "translate(" + x + "px," + y + "px)";
+       });
+       el.addEventListener("pointerleave", () => el.style.transform = "");
+  */
+  .magnetic { transition: transform 0.25s cubic-bezier(0.21, 1.02, 0.73, 0.99); will-change: transform; }
+
+  /* Counter element. Pair with an IntersectionObserver that, on visible, ticks
+     from 0 to data-target over ~1.4s with easeOutQuart, writing into textContent. */
+  .count-up { font-variant-numeric: tabular-nums; }
+
+  /* Pulsing brand glow ring — for "live now" badges, "shipping" tags, primary CTAs. */
+  .pulse-glow { position: relative; }
+  .pulse-glow::after {
+    content: ""; position: absolute; inset: -2px; border-radius: inherit; pointer-events: none;
+    box-shadow: 0 0 0 0 var(--brand-glow);
+    animation: pulseGlow 2.2s ease-out infinite;
+  }
+
+  .animate-aurora { animation: aurora 18s ease-in-out infinite alternate; }
+  .animate-shimmer { animation: shimmer 1.6s ease-in-out infinite; }
+  .animate-float { animation: float 6s ease-in-out infinite; }
+  .animate-glow { animation: glow 2.4s ease-in-out infinite; }
+  .animate-spin-slow { animation: spin 14s linear infinite; }
+  .animate-glitch { animation: glitch 2.8s steps(2, end) infinite; }
+  .animate-marquee { animation: marquee 22s linear infinite; }
+  .tabular-nums { font-variant-numeric: tabular-nums; }
+}
+
+@keyframes pulseGlow {
+  0%   { box-shadow: 0 0 0 0 var(--brand-glow); }
+  70%  { box-shadow: 0 0 0 18px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+
+@keyframes aurora {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  50%  { transform: translate3d(2%, -3%, 0) scale(1.05); }
+  100% { transform: translate3d(-2%, 2%, 0) scale(1); }
+}
+@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+@keyframes float   { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes glow    { 0%, 100% { box-shadow: 0 0 0 0 var(--brand-glow); } 50% { box-shadow: 0 0 0 14px transparent; } }
+@keyframes spin    { to { transform: rotate(360deg); } }
+@keyframes glitch  {
+  0%, 100% { transform: translate(0); text-shadow: 0 0 0 transparent; }
+  20% { transform: translate(-1px, 1px); text-shadow: 1.5px 0 0 #f59e0b, -1.5px 0 0 #1e3a5f; }
+  40% { transform: translate(1px, -1px); text-shadow: -1.5px 0 0 #f59e0b, 1.5px 0 0 #1e3a5f; }
+  60% { transform: translate(0, 1px); text-shadow: 1.5px 0 0 #f59e0b, -1.5px 0 0 #1e3a5f; }
+}
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+@keyframes scanlines { 0% { background-position: 0 0; } 100% { background-position: 0 6px; } }
+@keyframes morph {
+  0%, 100% { border-radius: 42% 58% 70% 30% / 45% 45% 55% 55%; }
+  50%      { border-radius: 70% 30% 46% 54% / 30% 60% 40% 70%; }
+}
+@keyframes holo {
+  0%   { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+
+@layer base {
+  body {
+    background: #0c0c14;
+    color: #f0f0fa;
+    font-family: "Inter", system-ui, sans-serif;
+    background-image:
+      radial-gradient(at 50% 0%, #1e3a5f33 0%, transparent 60%);
+    background-attachment: fixed;
+  }
+  h1, h2, h3 { font-family: "Space Grotesk", system-ui, sans-serif; font-weight: 700; letter-spacing: -0.025em; }
+}
+
+@layer components {
+  .aurora-bg { @apply relative isolate; }
+  .aurora-bg::before {
+    content: ""; position: absolute; inset: -20%; z-index: -1;
+    background: conic-gradient(from 0deg at 50% 50%,
+      #1e3a5f, #ff61f6, #f59e0b, #61ffd9, #1e3a5f);
+    filter: blur(100px) saturate(180%);
+    opacity: 0.5;
+    animation: spin 30s linear infinite;
+  }
+
+  .card, .glass-card {
+    @apply relative rounded-3xl p-6 transition-all duration-500 overflow-hidden;
+    background: linear-gradient(135deg, rgba(20,20,32,0.7), rgba(20,20,32,0.4));
+    border: 1px solid rgba(255,255,255,0.1);
+    backdrop-filter: blur(20px) saturate(140%);
+    box-shadow: 0 16px 40px rgba(0,0,0,0.4);
+  }
+  .card::before, .glass-card::before {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    background: conic-gradient(from var(--angle, 0deg) at 50% 50%,
+      #1e3a5f, #ff61f6, #f59e0b, #61ffd9, #1e3a5f);
+    background-size: 200% 200%;
+    opacity: 0; transition: opacity 0.4s ease;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude; padding: 1px;
+    animation: holo 4s linear infinite;
+  }
+  .card:hover, .glass-card:hover { transform: translateY(-3px) scale(1.005);
+    box-shadow: 0 24px 60px rgba(0,0,0,0.5), 0 0 40px #1e3a5f44; }
+  .card:hover::before, .glass-card:hover::before { opacity: 1; }
+
+  .glass-nav { @apply sticky top-0 z-40 px-6 py-3;
+    background: rgba(12,12,20,0.6); backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .btn-primary, .btn-glow {
+    @apply relative inline-flex items-center justify-center gap-2 px-6 py-3 font-semibold rounded-full overflow-hidden transition-all duration-300 text-white;
+    background: conic-gradient(from 0deg, #1e3a5f, #ff61f6, #f59e0b, #61ffd9, #1e3a5f);
+    background-size: 200% 200%;
+    animation: holo 6s linear infinite;
+    box-shadow: 0 8px 32px #1e3a5f66;
+  }
+  .btn-primary:hover, .btn-glow:hover { transform: translateY(-2px) scale(1.02); box-shadow: 0 12px 48px #1e3a5f88; }
+
+  .btn-secondary, .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3 font-semibold rounded-full transition-all duration-200;
+    background: rgba(255,255,255,0.06); color: #f0f0fa;
+    border: 1px solid rgba(255,255,255,0.15); backdrop-filter: blur(10px);
+  }
+  .btn-secondary:hover, .btn-ghost:hover { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.3); }
+
+  .input {
+    @apply w-full rounded-2xl px-4 py-3 transition-all duration-200 text-white placeholder-white/40;
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+    backdrop-filter: blur(8px);
+  }
+  .input:focus { @apply outline-none; border-color: #1e3a5f;
+    box-shadow: 0 0 0 4px #1e3a5f33;
+  }
+
+  .pill { @apply inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium text-white;
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
+    backdrop-filter: blur(8px);
+  }
+
+  .text-gradient {
+    background: conic-gradient(from 0deg, #1e3a5f, #ff61f6, #f59e0b, #61ffd9, #1e3a5f);
+    background-size: 200% 200%;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: holo 8s linear infinite;
+  }
+  @supports not ((-webkit-background-clip: text) or (background-clip: text)) { .text-gradient { color: #1e3a5f; } }
+
+  .holo-shift { position: relative; }
+  .holo-shift::before, .holo-shift::after {
+    content: attr(data-text); position: absolute; top: 0; left: 0; pointer-events: none;
+  }
+  .holo-shift::before { color: #f59e0b; transform: translate(2px, 0); mix-blend-mode: screen; opacity: 0.7; }
+  .holo-shift::after { color: #1e3a5f; transform: translate(-2px, 0); mix-blend-mode: screen; opacity: 0.7; }
+
+  
+.shimmer {
+  background: linear-gradient(90deg, rgba(0,0,0,0.04) 0%, rgba(0,0,0,0.10) 50%, rgba(0,0,0,0.04) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s ease-in-out infinite;
+  border-radius: 0.5rem;
+}
+.noise { position: relative; }
+.noise::after {
+  content: ""; position: absolute; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  opacity: var(--grain-opacity); pointer-events: none; mix-blend-mode: overlay; z-index: 1;
+}
+
+}
+
+
+@keyframes shimmer-slide {
+  to { transform: translate(calc(100cqw - 100%), 0); }
+}
+@keyframes spin-around {
+  0%   { transform: translateZ(0) rotate(0); }
+  15%, 35% { transform: translateZ(0) rotate(90deg); }
+  65%, 85% { transform: translateZ(0) rotate(270deg); }
+  100% { transform: translateZ(0) rotate(360deg); }
+}
+@keyframes border-beam {
+  100% { offset-distance: 100%; }
+}
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(calc(-100% - var(--gap, 1rem))); }
+}
+@keyframes marquee-vertical {
+  from { transform: translateY(0); }
+  to   { transform: translateY(calc(-100% - var(--gap, 1rem))); }
+}
+.animate-shimmer-slide { animation: shimmer-slide var(--speed, 3s) ease-in-out infinite alternate; }
+.animate-spin-around   { animation: spin-around calc(var(--speed, 3s) * 2) infinite linear; }
+.animate-border-beam   { animation: border-beam var(--duration, 12s) infinite linear; }
+.animate-marquee       { animation: marquee var(--duration, 40s) linear infinite; }
+.animate-marquee-vertical { animation: marquee-vertical var(--duration, 40s) linear infinite; }
+
+
+
+/* ============================================================================
+   SCROLL-DRIVEN ANIMATIONS (native, zero JS)
+   ============================================================================ */
+
+@supports (animation-timeline: view()) {
+  @keyframes scroll-fade-in-kf {
+    from { opacity: 0; transform: translateY(28px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes scroll-scale-in-kf {
+    from { opacity: 0; transform: scale(0.94); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+  @keyframes scroll-slide-left-kf {
+    from { opacity: 0; transform: translateX(-40px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes scroll-slide-right-kf {
+    from { opacity: 0; transform: translateX(40px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes scroll-parallax-up-kf {
+    from { transform: translateY(12%); }
+    to   { transform: translateY(-12%); }
+  }
+  @keyframes scroll-blur-in-kf {
+    from { opacity: 0; filter: blur(8px); transform: translateY(20px); }
+    to   { opacity: 1; filter: blur(0); transform: translateY(0); }
+  }
+
+  .scroll-fade-in {
+    animation: scroll-fade-in-kf both linear;
+    animation-timeline: view();
+    animation-range: entry 0% entry 55%;
+  }
+  .scroll-scale-in {
+    animation: scroll-scale-in-kf both linear;
+    animation-timeline: view();
+    animation-range: entry 0% entry 60%;
+  }
+  .scroll-slide-left {
+    animation: scroll-slide-left-kf both linear;
+    animation-timeline: view();
+    animation-range: entry 0% entry 60%;
+  }
+  .scroll-slide-right {
+    animation: scroll-slide-right-kf both linear;
+    animation-timeline: view();
+    animation-range: entry 0% entry 60%;
+  }
+  .scroll-blur-in {
+    animation: scroll-blur-in-kf both linear;
+    animation-timeline: view();
+    animation-range: entry 0% entry 60%;
+  }
+  .scroll-parallax-up {
+    animation: scroll-parallax-up-kf both linear;
+    animation-timeline: scroll(root);
+  }
+
+  /* Pure-CSS scroll progress bar — drop on a fixed top div */
+  @keyframes scroll-progress-kf {
+    from { transform: scaleX(0); }
+    to   { transform: scaleX(1); }
+  }
+  .scroll-progress-bar {
+    transform-origin: 0 50%;
+    animation: scroll-progress-kf linear both;
+    animation-timeline: scroll(root);
+  }
+}
+
+/* Reduced-motion override — kill all scroll animations */
+@media (prefers-reduced-motion: reduce) {
+  .scroll-fade-in,
+  .scroll-scale-in,
+  .scroll-slide-left,
+  .scroll-slide-right,
+  .scroll-blur-in,
+  .scroll-parallax-up,
+  .scroll-progress-bar {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+}
+
+/* ============================================================================
+   VIEW TRANSITIONS — native same-document transitions on route change
+   ============================================================================ */
+
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.5s;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+::view-transition-old(root) {
+  animation-name: vt-fade-out-kf;
+}
+::view-transition-new(root) {
+  animation-name: vt-fade-in-kf;
+}
+
+@keyframes vt-fade-out-kf {
+  from { opacity: 1; transform: translateY(0); }
+  to   { opacity: 0; transform: translateY(-8px); }
+}
+@keyframes vt-fade-in-kf {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+  }
+}

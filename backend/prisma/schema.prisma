@@ -1,0 +1,165 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ThreatSeverity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum ThreatStatus {
+  ACTIVE
+  INVESTIGATING
+  MITIGATED
+  RESOLVED
+}
+
+enum VaultCategory {
+  CREDENTIAL
+  API_KEY
+  CERTIFICATE
+  SECRET
+  OTHER
+}
+
+enum BreachStatus {
+  NEW
+  ACKNOWLEDGED
+  INVESTIGATING
+  REMEDIATED
+  CLOSED
+}
+
+enum ResourceType {
+  ENDPOINT
+  CLOUD
+  NETWORK
+  APPLICATION
+  DATA
+}
+
+enum AccessLevel {
+  READ
+  WRITE
+  ADMIN
+  DENY
+}
+
+enum ComplianceFramework {
+  SOC2
+  GDPR
+  HIPAA
+  PCI_DSS
+  ISO27001
+  NIST
+}
+
+enum ComplianceStatus {
+  COMPLIANT
+  NON_COMPLIANT
+  PARTIAL
+  NOT_ASSESSED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  company      String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  threats          Threat[]
+  vaultItems       VaultItem[]
+  breachAlerts     BreachAlert[]
+  accessPolicies   AccessPolicy[]
+  complianceChecks ComplianceCheck[]
+}
+
+model Threat {
+  id          String         @id @default(cuid())
+  userId      String
+  title       String
+  description String
+  severity    ThreatSeverity
+  status      ThreatStatus   @default(ACTIVE)
+  source      String
+  aiAnalysis  String?
+  detectedAt  DateTime       @default(now())
+  resolvedAt  DateTime?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VaultItem {
+  id             String       @id @default(cuid())
+  userId         String
+  name           String
+  category       VaultCategory
+  encryptedValue String
+  notes          String?
+  lastRotated    DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model BreachAlert {
+  id               String      @id @default(cuid())
+  userId           String
+  title            String
+  description      String
+  severity         ThreatSeverity
+  status           BreachStatus @default(NEW)
+  affectedAssets   String
+  remediationSteps String?
+  detectedAt       DateTime    @default(now())
+  acknowledgedAt   DateTime?
+  resolvedAt       DateTime?
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model AccessPolicy {
+  id           String       @id @default(cuid())
+  userId       String
+  name         String
+  description  String
+  resourceType ResourceType
+  accessLevel  AccessLevel
+  isActive     Boolean      @default(true)
+  conditions   String?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model ComplianceCheck {
+  id           String              @id @default(cuid())
+  userId       String
+  framework    ComplianceFramework
+  controlName  String
+  description  String
+  status       ComplianceStatus    @default(NOT_ASSESSED)
+  evidence     String?
+  lastAssessed DateTime?
+  nextReview   DateTime?
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
